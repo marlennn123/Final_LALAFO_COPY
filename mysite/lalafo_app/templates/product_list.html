@@ -1,0 +1,270 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Товары</title>
+<style>
+  :root{
+    --bg:#0b0d12;
+    --bg-glow-1:#ff5a3c;
+    --bg-glow-2:#3c6dff;
+    --card:rgba(255,255,255,0.04);
+    --card-border:rgba(255,255,255,0.08);
+    --text:#f2f3f5;
+    --muted:#9096a3;
+    --accent:#ff5a3c;
+    --accent-2:#3c6dff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before, body::after{
+    content:"";
+    position:fixed;
+    width:520px;
+    height:520px;
+    border-radius:50%;
+    filter:blur(140px);
+    opacity:.28;
+    z-index:0;
+    pointer-events:none;
+  }
+  body::before{ background:var(--bg-glow-1); top:-180px; left:-120px; }
+  body::after{ background:var(--bg-glow-2); bottom:-200px; right:-140px; }
+
+  .wrapper{
+    position:relative;
+    z-index:1;
+    max-width:1320px;
+    margin:0 auto;
+    padding:40px 20px 100px;
+  }
+  h1{
+    font-size:28px;
+    font-weight:800;
+    margin:0 0 32px;
+    letter-spacing:-.5px;
+    background:linear-gradient(90deg, #fff, #9096a3);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+    gap:20px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border-radius:18px;
+    overflow:hidden;
+    text-decoration:none;
+    color:inherit;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    transition:transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s ease, box-shadow .25s ease;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    padding:1px;
+    border-radius:18px;
+    background:linear-gradient(135deg, var(--accent), transparent 40%, var(--accent-2));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    opacity:0;
+    transition:opacity .25s ease;
+    pointer-events:none;
+  }
+  .card:hover{
+    transform:translateY(-6px) scale(1.01);
+    box-shadow:0 20px 40px rgba(0,0,0,.45);
+  }
+  .card:hover::before{ opacity:1; }
+
+  .card-img{
+    position:relative;
+    aspect-ratio:1/1;
+    background:#12141b;
+    overflow:hidden;
+  }
+  .card-img img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform .4s ease;
+  }
+  .card:hover .card-img img{ transform:scale(1.08); }
+  .card-img .no-image{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    font-size:13px;
+    background:linear-gradient(135deg, #14161d, #1a1d26);
+  }
+  .badge{
+    position:absolute;
+    top:10px;
+    left:10px;
+    background:var(--accent);
+    color:#fff;
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.3px;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:999px;
+    box-shadow:0 4px 12px rgba(255,90,60,.4);
+  }
+  .badge.secondary{
+    background:rgba(255,255,255,0.1);
+    color:var(--text);
+    backdrop-filter:blur(6px);
+    box-shadow:none;
+  }
+  .card-body{
+    padding:14px 14px 16px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .price{
+    font-size:18px;
+    font-weight:800;
+    color:#fff;
+    display:flex;
+    align-items:baseline;
+    gap:4px;
+  }
+  .price::after{
+    content:"сом";
+    font-size:12px;
+    font-weight:500;
+    color:var(--muted);
+  }
+  .name{
+    font-size:14px;
+    color:#d5d7dd;
+    line-height:1.35;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    min-height:38px;
+  }
+  .meta{
+    font-size:11.5px;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+    margin-top:auto;
+    padding-top:8px;
+    border-top:1px solid rgba(255,255,255,0.06);
+  }
+  .meta .category{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    max-width:60%;
+  }
+  .empty{
+    color:var(--muted);
+    text-align:center;
+    padding:100px 0;
+    font-size:15px;
+  }
+
+  .fab{
+    position:fixed;
+    right:28px;
+    bottom:28px;
+    z-index:5;
+  }
+  .fab a{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    color:#fff;
+    font-weight:700;
+    font-size:14px;
+    padding:15px 22px;
+    border-radius:999px;
+    background:linear-gradient(135deg, var(--accent), #ff8a3c);
+    box-shadow:0 10px 30px rgba(255,90,60,.45);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .fab a:hover{
+    transform:translateY(-3px);
+    box-shadow:0 14px 36px rgba(255,90,60,.6);
+  }
+  .fab a::before{
+    content:"+";
+    font-size:18px;
+    line-height:1;
+  }
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>Все товары</h1>
+
+    {% if products %}
+    <div class="grid">
+      {% for i in products %}
+      <a class="card" href="{% url 'product_detail' i.pk %}">
+        <div class="card-img">
+          {% if i.product_image %}
+            <img src="{{ i.product_image.url }}" alt="{{ i.product_name }}">
+          {% else %}
+            <div class="no-image">Нет фото</div>
+          {% endif %}
+
+          {% if i.original %}
+            <span class="badge">Оригинал</span>
+          {% else %}
+            <span class="badge secondary">Не оригинал</span>
+          {% endif %}
+        </div>
+
+        <div class="card-body">
+          <div class="price">{{ i.price }}</div>
+          <div class="name">{{ i.product_name }}</div>
+          <div class="meta">
+            <span class="category">{{ i.category }}</span>
+            <span>{{ i.created_date|date:"d.m.Y" }}</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty">Товаров пока нет</div>
+    {% endif %}
+  </div>
+
+  <div class="fab">
+    <a href="{% url 'product_create' %}">Добавить</a>
+  </div>
+</body>
+</html>

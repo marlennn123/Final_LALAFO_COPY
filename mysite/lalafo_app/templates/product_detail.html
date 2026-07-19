@@ -1,0 +1,319 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ product.product_name }}</title>
+<style>
+  :root{
+    --bg:#0b0d12;
+    --bg-glow-1:#ff5a3c;
+    --bg-glow-2:#3c6dff;
+    --card:rgba(255,255,255,0.04);
+    --card-border:rgba(255,255,255,0.08);
+    --text:#f2f3f5;
+    --muted:#9096a3;
+    --accent:#ff5a3c;
+    --accent-2:#3c6dff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before, body::after{
+    content:"";
+    position:fixed;
+    width:520px;
+    height:520px;
+    border-radius:50%;
+    filter:blur(140px);
+    opacity:.28;
+    z-index:0;
+    pointer-events:none;
+  }
+  body::before{ background:var(--bg-glow-1); top:-180px; left:-120px; }
+  body::after{ background:var(--bg-glow-2); bottom:-200px; right:-140px; }
+
+  .wrapper{
+    position:relative;
+    z-index:1;
+    max-width:980px;
+    margin:0 auto;
+    padding:32px 16px 80px;
+  }
+  .back{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:20px;
+    color:var(--muted);
+    text-decoration:none;
+    font-size:14px;
+    transition:color .2s ease;
+  }
+  .back:hover{ color:var(--text); }
+
+  .detail{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:32px;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border-radius:22px;
+    padding:28px;
+    box-shadow:0 20px 50px rgba(0,0,0,.45);
+  }
+  @media (max-width: 700px){
+    .detail{ grid-template-columns:1fr; }
+  }
+
+  .image-box{
+    position:relative;
+    border-radius:16px;
+    overflow:hidden;
+    background:#12141b;
+    aspect-ratio:1/1;
+  }
+  .image-box img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .no-image{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    background:linear-gradient(135deg, #14161d, #1a1d26);
+    font-size:14px;
+  }
+  .badge{
+    position:absolute;
+    top:14px;
+    left:14px;
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    padding:5px 12px;
+    border-radius:999px;
+    color:#fff;
+    background:var(--accent);
+    box-shadow:0 4px 14px rgba(255,90,60,.4);
+  }
+  .badge.secondary{
+    background:rgba(255,255,255,0.1);
+    color:var(--text);
+    backdrop-filter:blur(6px);
+    box-shadow:none;
+  }
+
+  .info{
+    display:flex;
+    flex-direction:column;
+  }
+  .price{
+    font-size:30px;
+    font-weight:800;
+    margin-bottom:6px;
+    color:#fff;
+  }
+  .price::after{
+    content:" сом";
+    font-size:15px;
+    font-weight:500;
+    color:var(--muted);
+  }
+  .name{
+    font-size:21px;
+    font-weight:700;
+    margin:0 0 18px;
+    line-height:1.35;
+    letter-spacing:-.2px;
+  }
+  .row{
+    display:flex;
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px solid rgba(255,255,255,0.07);
+    font-size:14px;
+  }
+  .row span:first-child{
+    color:var(--muted);
+  }
+  .row span:last-child{
+    text-align:right;
+    font-weight:600;
+    color:#e6e7ea;
+  }
+
+  .description{
+    margin-top:20px;
+  }
+  .description h3{
+    font-size:12.5px;
+    color:var(--muted);
+    margin:0 0 8px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+  }
+  .description p{
+    font-size:14px;
+    line-height:1.65;
+    margin:0;
+    white-space:pre-line;
+    color:#c9cbd1;
+  }
+
+  .contact-box{
+    margin-top:22px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .contact-box .label{
+    font-size:11.5px;
+    color:var(--muted);
+    margin-bottom:3px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+  }
+  .contact-box .value{
+    font-size:17px;
+    font-weight:700;
+  }
+  .contact-box a{
+    background:linear-gradient(135deg, var(--accent), #ff8a3c);
+    color:#fff;
+    text-decoration:none;
+    font-size:13.5px;
+    font-weight:700;
+    padding:11px 20px;
+    border-radius:10px;
+    box-shadow:0 8px 22px rgba(255,90,60,.35);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .contact-box a:hover{
+    transform:translateY(-2px);
+    box-shadow:0 12px 28px rgba(255,90,60,.5);
+  }
+
+  .meta-date{
+    margin-top:18px;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .actions{
+    display:flex;
+    gap:12px;
+    margin-top:24px;
+  }
+  .actions a{
+    text-decoration:none;
+    font-size:13.5px;
+    font-weight:700;
+    padding:12px 22px;
+    border-radius:10px;
+    transition:transform .2s ease, background .2s ease, box-shadow .2s ease;
+    display:inline-block;
+  }
+  .actions .edit{
+    color:#fff;
+    background:rgba(60,109,255,0.15);
+    border:1px solid rgba(60,109,255,0.4);
+  }
+  .actions .edit:hover{
+    background:rgba(60,109,255,0.25);
+    transform:translateY(-2px);
+  }
+  .actions .delete{
+    color:#ff8a7a;
+    background:rgba(255,90,60,0.1);
+    border:1px solid rgba(255,90,60,0.35);
+  }
+  .actions .delete:hover{
+    background:rgba(255,90,60,0.2);
+    transform:translateY(-2px);
+  }
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <a class="back" href="{% url 'product_list' %}">&larr; Ко всем товарам</a>
+
+    <div class="detail">
+      <div class="image-box">
+        {% if product.product_image %}
+          <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+        {% else %}
+          <div class="no-image">Нет изображения</div>
+        {% endif %}
+
+        {% if product.original %}
+          <span class="badge">Оригинал</span>
+        {% else %}
+          <span class="badge secondary">Не оригинал</span>
+        {% endif %}
+      </div>
+
+      <div class="info">
+        <div class="price">{{ product.price }}</div>
+        <h1 class="name">{{ product.product_name }}</h1>
+
+        <div class="row">
+          <span>Категория</span>
+          <span>{{ product.category }}</span>
+        </div>
+        <div class="row">
+          <span>Город</span>
+          <span>{{ product.city }}</span>
+        </div>
+        <div class="row">
+          <span>Тип товара</span>
+          <span>{% if product.original %}Оригинал{% else %}Не оригинал{% endif %}</span>
+        </div>
+
+        <div class="description">
+          <h3>Описание</h3>
+          <p>{{ product.description }}</p>
+        </div>
+
+        <div class="contact-box">
+          <div>
+            <div class="label">Телефон</div>
+            <div class="value">{{ product.phone_number }}</div>
+          </div>
+          {% if product.phone_number %}
+            <a href="tel:{{ product.phone_number }}">Позвонить</a>
+          {% endif %}
+        </div>
+
+        <div class="meta-date">Опубликовано: {{ product.created_date|date:"d.m.Y H:i" }}</div>
+
+        <div class="actions">
+          <a class="edit" href="{% url 'product_update' product.pk %}">Изменить</a>
+          <a class="delete" href="{% url 'product_delete' product.pk %}">Удалить</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
